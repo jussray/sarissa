@@ -29,3 +29,5 @@ jobs:
           assert not re.search(r'\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon)\s*\(',js)
           print('Static site package and local-only boundaries verified.')
           PY
+      - name: Check PWA installation metadata
+        run: python3 tests/test_installability.py
