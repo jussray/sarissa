@@ -1,0 +1,544 @@
+[
+  {
+    "repository": "jussray/ULTRATHINK-",
+    "application": "ULTRATHINK-",
+    "family": "intelligence",
+    "headSHA": "751236e5b2ab4449af50fd4b91cc2b85867be091",
+    "headDate": "2026-12-01T22:47:15Z",
+    "assessedAt": "2026-12-02T13:14:48Z",
+    "dimensions": {
+      "evidenceShape": {
+        "score": 90,
+        "basis": "no evidence component and no contract-shaped receipts",
+        "weight": 20,
+        "criterion": "sarissa/evidence-shape",
+        "applicable": true
+      },
+      "authTenancy": {
+        "score": null,
+        "basis": "not applicable: no database/authentication/api/backend component counted",
+        "weight": 20,
+        "criterion": "sarissa/auth-tenancy",
+        "applicable": false
+      },
+      "tests": {
+        "score": 90,
+        "basis": "no test component counted",
+        "weight": 15,
+        "criterion": "sarissa/tests",
+        "applicable": true
+      },
+      "ci": {
+        "score": 40,
+        "basis": "CI workflows present (VERIFIED — 3 workflows: juss-distribution-contract.yml, ultrathink-conformance.yml, validate-skills.yml); posture UNKNOWN (presence floor)",
+        "weight": 15,
+        "criterion": "sarissa/ci",
+        "applicable": true
+      },
+      "deploymentBinding": {
+        "score": 85,
+        "basis": "production deployment NOT verified against exact head commit",
+        "weight": 15,
+        "criterion": "sarissa/deployment-binding",
+        "applicable": true
+      },
+      "recovery": {
+        "score": 90,
+        "basis": "restore/rollback NOT demonstrated",
+        "weight": 10,
+        "criterion": "sarissa/recovery",
+        "applicable": true
+      },
+      "billingExposure": {
+        "score": null,
+        "basis": "not applicable: no billing component counted",
+        "weight": 5,
+        "criterion": "sarissa/billing-exposure",
+        "applicable": false
+      }
+    },
+    "overallRisk": 79,
+    "band": "CRITICAL",
+    "headlineRisks": [
+      "evidenceShape: no evidence component and no contract-shaped receipts",
+      "tests: no test component counted",
+      "recovery: restore/rollback NOT demonstrated",
+      "deploymentBinding: production deployment NOT verified against exact head commit"
+    ],
+    "notes": [
+      "spot-check head matches audit row"
+    ],
+    "spotCheck": {
+      "status": "VERIFIED",
+      "headMatch": true,
+      "method": "git ls-remote HEAD + shallow clone (depth 1) of each public repo on 2026-12-02, then root listing, .github/workflows count, and full-tree grep for 'authorizationGranted' and 'EvidenceReceipt'. ULTRATHINK-COUNCIL clone was refused (git asked for credentials: private or renamed), so it carries no spot-check.",
+      "notes": "Distribution package confirmed: no test dirs, no evidence code. Root incl. dotfiles = 9 vs re-audit's 8 at an identical HEAD — counting-convention delta, not content drift."
+    },
+    "auditStatus": "VERIFIED_REAUDIT_ROOT_HEAD_WORKFLOWS_SEARCHES__SUBDIR_DRILLS_NOT_RUN",
+    "rank": 1
+  },
+  {
+    "repository": "jussray/StoryEngine",
+    "application": "StoryEngine",
+    "family": "customer products",
+    "headSHA": "0da47b918daeae3eac7b4b6bdc0f1d3fa849b876",
+    "headDate": "2026-12-01T23:34:12Z",
+    "assessedAt": "2026-12-02T13:14:48Z",
+    "dimensions": {
+      "evidenceShape": {
+        "score": 90,
+        "basis": "no evidence component and no contract-shaped receipts",
+        "weight": 20,
+        "criterion": "sarissa/evidence-shape",
+        "applicable": true
+      },
+      "authTenancy": {
+        "score": 95,
+        "basis": "data/api surface present with no counted authentication/authorization; isolation NOT verified",
+        "weight": 20,
+        "criterion": "sarissa/auth-tenancy",
+        "applicable": true
+      },
+      "tests": {
+        "score": 45,
+        "basis": "test surface present; pass state not observed by audit (presence floor)",
+        "weight": 15,
+        "criterion": "sarissa/tests",
+        "applicable": true
+      },
+      "ci": {
+        "score": 40,
+        "basis": "CI workflows present (VERIFIED — 26 workflows incl. storyengine-tenant-security.yml, story-engine-production-proof.yml, story-engine-production-signal.yml, story-video-engine-playwright.yml, guardrails-playwright.yml, codeql.yml, secret-history-scan.yml, schema-validate.yml, pr-continuity.yml); posture UNKNOWN (presence floor)",
+        "weight": 15,
+        "criterion": "sarissa/ci",
+        "applicable": true
+      },
+      "deploymentBinding": {
+        "score": 85,
+        "basis": "production deployment NOT verified against exact head commit",
+        "weight": 15,
+        "criterion": "sarissa/deployment-binding",
+        "applicable": true
+      },
+      "recovery": {
+        "score": 90,
+        "basis": "restore/rollback NOT demonstrated",
+        "weight": 10,
+        "criterion": "sarissa/recovery",
+        "applicable": true
+      },
+      "billingExposure": {
+        "score": null,
+        "basis": "not applicable: no billing component counted",
+        "weight": 5,
+        "criterion": "sarissa/billing-exposure",
+        "applicable": false
+      }
+    },
+    "overallRisk": 75.3,
+    "band": "CRITICAL",
+    "headlineRisks": [
+      "authTenancy: data/api surface present with no counted authentication/authorization; isolation NOT verified",
+      "evidenceShape: no evidence component and no contract-shaped receipts",
+      "recovery: restore/rollback NOT demonstrated",
+      "deploymentBinding: production deployment NOT verified against exact head commit"
+    ],
+    "notes": [
+      "spot-check head matches audit row"
+    ],
+    "spotCheck": {
+      "status": "VERIFIED",
+      "headMatch": true,
+      "method": "git ls-remote HEAD + shallow clone (depth 1) of each public repo on 2026-12-02, then root listing, .github/workflows count, and full-tree grep for 'authorizationGranted' and 'EvidenceReceipt'. ULTRATHINK-COUNCIL clone was refused (git asked for credentials: private or renamed), so it carries no spot-check.",
+      "notes": "Root incl. dotfiles = 40 entries, matching the re-audit count exactly. .security/ present (cookies.json). No contract-shaped receipts anywhere in tree."
+    },
+    "auditStatus": "VERIFIED_REAUDIT_ROOT_HEAD_WORKFLOWS_SEARCHES__SUBDIR_DRILLS_NOT_RUN",
+    "rank": 2
+  },
+  {
+    "repository": "jussray/JussPay",
+    "application": "JussPay",
+    "family": "infrastructure",
+    "headSHA": "51e7cb925c783e34d6c9063c9c40db42efdd5a8e",
+    "headDate": "2026-12-01T23:33:30Z",
+    "assessedAt": "2026-12-02T13:14:48Z",
+    "dimensions": {
+      "evidenceShape": {
+        "score": 90,
+        "basis": "no evidence component and no contract-shaped receipts",
+        "weight": 20,
+        "criterion": "sarissa/evidence-shape",
+        "applicable": true
+      },
+      "authTenancy": {
+        "score": null,
+        "basis": "not applicable: no database/authentication/api/backend component counted",
+        "weight": 20,
+        "criterion": "sarissa/auth-tenancy",
+        "applicable": false
+      },
+      "tests": {
+        "score": 45,
+        "basis": "test surface present; pass state not observed by audit (presence floor)",
+        "weight": 15,
+        "criterion": "sarissa/tests",
+        "applicable": true
+      },
+      "ci": {
+        "score": 40,
+        "basis": "CI workflows present (VERIFIED — 6 workflows: ci-repair-lane.yml, jbh-release-verification.yml, jusspay-production-readiness.yml, jusspay-tests.yml, monetization-tests.yml, verify.yml); posture UNKNOWN (presence floor)",
+        "weight": 15,
+        "criterion": "sarissa/ci",
+        "applicable": true
+      },
+      "deploymentBinding": {
+        "score": 85,
+        "basis": "production deployment NOT verified against exact head commit",
+        "weight": 15,
+        "criterion": "sarissa/deployment-binding",
+        "applicable": true
+      },
+      "recovery": {
+        "score": 90,
+        "basis": "restore/rollback NOT demonstrated",
+        "weight": 10,
+        "criterion": "sarissa/recovery",
+        "applicable": true
+      },
+      "billingExposure": {
+        "score": 75,
+        "basis": "billing component present while deployment binding and evidence shape are unverified",
+        "weight": 5,
+        "criterion": "sarissa/billing-exposure",
+        "applicable": true
+      }
+    },
+    "overallRisk": 70.3,
+    "band": "CRITICAL",
+    "headlineRisks": [
+      "evidenceShape: no evidence component and no contract-shaped receipts",
+      "recovery: restore/rollback NOT demonstrated",
+      "deploymentBinding: production deployment NOT verified against exact head commit",
+      "billingExposure: billing component present while deployment binding and evidence shape are unverified"
+    ],
+    "notes": [
+      "spot-check head matches audit row"
+    ],
+    "spotCheck": {
+      "status": "VERIFIED",
+      "headMatch": true,
+      "method": "git ls-remote HEAD + shallow clone (depth 1) of each public repo on 2026-12-02, then root listing, .github/workflows count, and full-tree grep for 'authorizationGranted' and 'EvidenceReceipt'. ULTRATHINK-COUNCIL clone was refused (git asked for credentials: private or renamed), so it carries no spot-check.",
+      "notes": "Root incl. dotfiles = 23 entries, matching the re-audit count exactly. monetization/ dir and PAYMENT_SAFETY_GATE.md present at root, agreeing with billing/security components."
+    },
+    "auditStatus": "VERIFIED_REAUDIT_ROOT_HEAD_WORKFLOWS_SEARCHES__SUBDIR_DRILLS_NOT_RUN",
+    "rank": 3
+  },
+  {
+    "repository": "jussray/ULTRATHINK-COUNCIL",
+    "application": "ULTRATHINK-COUNCIL",
+    "family": "intelligence",
+    "headSHA": "44b7790cf6c759ea28365f9b8ddb95cc3b4ff7b4",
+    "headDate": "2026-11-17T21:13:32Z",
+    "assessedAt": "2026-12-02T13:14:48Z",
+    "dimensions": {
+      "evidenceShape": {
+        "score": 90,
+        "basis": "no evidence component and no contract-shaped receipts",
+        "weight": 20,
+        "criterion": "sarissa/evidence-shape",
+        "applicable": true
+      },
+      "authTenancy": {
+        "score": null,
+        "basis": "not applicable: no database/authentication/api/backend component counted",
+        "weight": 20,
+        "criterion": "sarissa/auth-tenancy",
+        "applicable": false
+      },
+      "tests": {
+        "score": 45,
+        "basis": "test surface present; pass state not observed by audit (presence floor)",
+        "weight": 15,
+        "criterion": "sarissa/tests",
+        "applicable": true
+      },
+      "ci": {
+        "score": 40,
+        "basis": "CI workflows present (VERIFIED — 1 workflow: conformance.yml); posture UNKNOWN (presence floor)",
+        "weight": 15,
+        "criterion": "sarissa/ci",
+        "applicable": true
+      },
+      "deploymentBinding": {
+        "score": 85,
+        "basis": "production deployment NOT verified against exact head commit",
+        "weight": 15,
+        "criterion": "sarissa/deployment-binding",
+        "applicable": true
+      },
+      "recovery": {
+        "score": 90,
+        "basis": "restore/rollback NOT demonstrated",
+        "weight": 10,
+        "criterion": "sarissa/recovery",
+        "applicable": true
+      },
+      "billingExposure": {
+        "score": null,
+        "basis": "not applicable: no billing component counted",
+        "weight": 5,
+        "criterion": "sarissa/billing-exposure",
+        "applicable": false
+      }
+    },
+    "overallRisk": 70,
+    "band": "CRITICAL",
+    "headlineRisks": [
+      "evidenceShape: no evidence component and no contract-shaped receipts",
+      "recovery: restore/rollback NOT demonstrated",
+      "deploymentBinding: production deployment NOT verified against exact head commit"
+    ],
+    "notes": [
+      "spot-check BLOCKED (clone refused); scores rest on audit row alone"
+    ],
+    "spotCheck": {
+      "status": "BLOCKED",
+      "headMatch": null,
+      "method": "git ls-remote HEAD + shallow clone (depth 1) of each public repo on 2026-12-02, then root listing, .github/workflows count, and full-tree grep for 'authorizationGranted' and 'EvidenceReceipt'. ULTRATHINK-COUNCIL clone was refused (git asked for credentials: private or renamed), so it carries no spot-check.",
+      "notes": "Fresh spot-check BLOCKED: git ls-remote returned no HEAD and clone was refused with a credential prompt (repo private or renamed since the re-audit read it via the connector). Scores rest on the re-audit row alone; finding receipts for this repo are INFERRED, not VERIFIED."
+    },
+    "auditStatus": "VERIFIED_REAUDIT_ROOT_HEAD_WORKFLOWS_SEARCHES__SUBDIR_DRILLS_NOT_RUN",
+    "rank": 4
+  },
+  {
+    "repository": "jussray/chief-ai-machine",
+    "application": "chief-ai-machine",
+    "family": "intelligence",
+    "headSHA": "9f0f9239c66504a49649db215f1b7896d573b52c",
+    "headDate": "2026-12-02T10:29:25Z",
+    "assessedAt": "2026-12-02T13:14:48Z",
+    "dimensions": {
+      "evidenceShape": {
+        "score": 55,
+        "basis": "evidence component present but NOT in shared EvidenceReceipt shape",
+        "weight": 20,
+        "criterion": "sarissa/evidence-shape",
+        "applicable": true
+      },
+      "authTenancy": {
+        "score": 95,
+        "basis": "data/api surface present with no counted authentication/authorization; isolation NOT verified",
+        "weight": 20,
+        "criterion": "sarissa/auth-tenancy",
+        "applicable": true
+      },
+      "tests": {
+        "score": 45,
+        "basis": "test surface present; pass state not observed by audit (presence floor)",
+        "weight": 15,
+        "criterion": "sarissa/tests",
+        "applicable": true
+      },
+      "ci": {
+        "score": 40,
+        "basis": "CI workflows present (VERIFIED — 44 workflows incl. quality-gate.yml, control-room-contracts.yml, control-room-test-ledger.yml, proofmode-mcp-playwright.yml, proofmode-production-playwright.yml, security-gates-playwright.yml, governance-required-check-materializer.yml, cloudflare-workers-deploy.yml, codeql.yml, repo-reality.yml); posture UNKNOWN (presence floor)",
+        "weight": 15,
+        "criterion": "sarissa/ci",
+        "applicable": true
+      },
+      "deploymentBinding": {
+        "score": 85,
+        "basis": "production deployment NOT verified against exact head commit",
+        "weight": 15,
+        "criterion": "sarissa/deployment-binding",
+        "applicable": true
+      },
+      "recovery": {
+        "score": 90,
+        "basis": "restore/rollback NOT demonstrated",
+        "weight": 10,
+        "criterion": "sarissa/recovery",
+        "applicable": true
+      },
+      "billingExposure": {
+        "score": null,
+        "basis": "not applicable: no billing component counted",
+        "weight": 5,
+        "criterion": "sarissa/billing-exposure",
+        "applicable": false
+      }
+    },
+    "overallRisk": 67.9,
+    "band": "HIGH",
+    "headlineRisks": [
+      "authTenancy: data/api surface present with no counted authentication/authorization; isolation NOT verified",
+      "recovery: restore/rollback NOT demonstrated",
+      "deploymentBinding: production deployment NOT verified against exact head commit"
+    ],
+    "notes": [
+      "spot-check head matches audit row"
+    ],
+    "spotCheck": {
+      "status": "VERIFIED",
+      "headMatch": true,
+      "method": "git ls-remote HEAD + shallow clone (depth 1) of each public repo on 2026-12-02, then root listing, .github/workflows count, and full-tree grep for 'authorizationGranted' and 'EvidenceReceipt'. ULTRATHINK-COUNCIL clone was refused (git asked for credentials: private or renamed), so it carries no spot-check.",
+      "notes": "Evidence modules exist in 6 files (re-audit counted 7 search hits; hits vs files) but none carries authorizationGranted — evidence present, contract shape absent. Agrees with re-audit."
+    },
+    "auditStatus": "VERIFIED_REAUDIT_ROOT_HEAD_WORKFLOWS_SEARCHES__SUBDIR_DRILLS_NOT_RUN",
+    "rank": 5
+  },
+  {
+    "repository": "jussray/signal-loop",
+    "application": "signal-loop",
+    "family": "intelligence",
+    "headSHA": "6b9cc2092e469d91e262030b45c870641070eff0",
+    "headDate": "2026-11-30T02:08:31Z",
+    "assessedAt": "2026-12-02T13:14:48Z",
+    "dimensions": {
+      "evidenceShape": {
+        "score": 55,
+        "basis": "evidence component present but NOT in shared EvidenceReceipt shape",
+        "weight": 20,
+        "criterion": "sarissa/evidence-shape",
+        "applicable": true
+      },
+      "authTenancy": {
+        "score": 95,
+        "basis": "data/api surface present with no counted authentication/authorization; isolation NOT verified",
+        "weight": 20,
+        "criterion": "sarissa/auth-tenancy",
+        "applicable": true
+      },
+      "tests": {
+        "score": 45,
+        "basis": "test surface present; pass state not observed by audit (presence floor)",
+        "weight": 15,
+        "criterion": "sarissa/tests",
+        "applicable": true
+      },
+      "ci": {
+        "score": 40,
+        "basis": "CI workflows present (VERIFIED — 2 workflows: jsc-adrp-draft.yml, verify.yml); posture UNKNOWN (presence floor)",
+        "weight": 15,
+        "criterion": "sarissa/ci",
+        "applicable": true
+      },
+      "deploymentBinding": {
+        "score": 85,
+        "basis": "production deployment NOT verified against exact head commit",
+        "weight": 15,
+        "criterion": "sarissa/deployment-binding",
+        "applicable": true
+      },
+      "recovery": {
+        "score": 90,
+        "basis": "restore/rollback NOT demonstrated",
+        "weight": 10,
+        "criterion": "sarissa/recovery",
+        "applicable": true
+      },
+      "billingExposure": {
+        "score": null,
+        "basis": "not applicable: no billing component counted",
+        "weight": 5,
+        "criterion": "sarissa/billing-exposure",
+        "applicable": false
+      }
+    },
+    "overallRisk": 67.9,
+    "band": "HIGH",
+    "headlineRisks": [
+      "authTenancy: data/api surface present with no counted authentication/authorization; isolation NOT verified",
+      "recovery: restore/rollback NOT demonstrated",
+      "deploymentBinding: production deployment NOT verified against exact head commit"
+    ],
+    "notes": [
+      "spot-check head matches audit row"
+    ],
+    "spotCheck": {
+      "status": "VERIFIED",
+      "headMatch": true,
+      "method": "git ls-remote HEAD + shallow clone (depth 1) of each public repo on 2026-12-02, then root listing, .github/workflows count, and full-tree grep for 'authorizationGranted' and 'EvidenceReceipt'. ULTRATHINK-COUNCIL clone was refused (git asked for credentials: private or renamed), so it carries no spot-check.",
+      "notes": "DRIFT (minor, named): the re-audit credited EvidenceReceipt hits in src/core/policy.ts, src/app.ts and tests/core.test.ts. Fresh grep finds the PascalCase string only in src/core/policy.ts (2 hits); src/app.ts and tests/core.test.ts use a camelCase 'evidenceReceipt' object of a DIFFERENT shape ({verified, provider, repository, sourceCommitSha, proofUrl}). Component present, shape divergent — the re-audit's conclusion (not the shared contract) still holds."
+    },
+    "auditStatus": "VERIFIED_REAUDIT_ROOT_HEAD_WORKFLOWS_SEARCHES__SUBDIR_DRILLS_NOT_RUN",
+    "rank": 6
+  },
+  {
+    "repository": "jussray/THINK-TANK",
+    "application": "THINK-TANK",
+    "family": "intelligence",
+    "headSHA": "74651e36c79ca223f102669ef92aa37df1e07d72",
+    "headDate": "2026-12-01T23:39:20Z",
+    "assessedAt": "2026-12-02T13:14:48Z",
+    "dimensions": {
+      "evidenceShape": {
+        "score": 55,
+        "basis": "evidence component present but NOT in shared EvidenceReceipt shape",
+        "weight": 20,
+        "criterion": "sarissa/evidence-shape",
+        "applicable": true
+      },
+      "authTenancy": {
+        "score": 75,
+        "basis": "partial auth surface present, tenant isolation NOT verified",
+        "weight": 20,
+        "criterion": "sarissa/auth-tenancy",
+        "applicable": true
+      },
+      "tests": {
+        "score": 45,
+        "basis": "test surface present; pass state not observed by audit (presence floor)",
+        "weight": 15,
+        "criterion": "sarissa/tests",
+        "applicable": true
+      },
+      "ci": {
+        "score": 40,
+        "basis": "CI workflows present (VERIFIED — 9 workflows: access-boundary-audit.yml, cloudflare-logpush-contract.yml, codeql.yml, deploy-worker.yml, jsc-adrp-draft.yml, playwright.yml, railway-iac-plan.yml, verify-live.yml, workflow-syntax.yml); posture UNKNOWN (presence floor)",
+        "weight": 15,
+        "criterion": "sarissa/ci",
+        "applicable": true
+      },
+      "deploymentBinding": {
+        "score": 85,
+        "basis": "production deployment NOT verified against exact head commit",
+        "weight": 15,
+        "criterion": "sarissa/deployment-binding",
+        "applicable": true
+      },
+      "recovery": {
+        "score": 90,
+        "basis": "restore/rollback NOT demonstrated",
+        "weight": 10,
+        "criterion": "sarissa/recovery",
+        "applicable": true
+      },
+      "billingExposure": {
+        "score": null,
+        "basis": "not applicable: no billing component counted",
+        "weight": 5,
+        "criterion": "sarissa/billing-exposure",
+        "applicable": false
+      }
+    },
+    "overallRisk": 63.7,
+    "band": "HIGH",
+    "headlineRisks": [
+      "recovery: restore/rollback NOT demonstrated",
+      "deploymentBinding: production deployment NOT verified against exact head commit",
+      "authTenancy: partial auth surface present, tenant isolation NOT verified"
+    ],
+    "notes": [
+      "spot-check head matches audit row"
+    ],
+    "spotCheck": {
+      "status": "VERIFIED",
+      "headMatch": true,
+      "method": "git ls-remote HEAD + shallow clone (depth 1) of each public repo on 2026-12-02, then root listing, .github/workflows count, and full-tree grep for 'authorizationGranted' and 'EvidenceReceipt'. ULTRATHINK-COUNCIL clone was refused (git asked for credentials: private or renamed), so it carries no spot-check.",
+      "notes": "signin.html present at root (auth surface agrees). EvidenceReceipt references in exactly 2 files, matching the re-audit's 2 hits; shape still not the shared contract. Root incl. dotfiles = 41 vs re-audit's 38 at an identical HEAD — counting-convention delta, not content drift."
+    },
+    "auditStatus": "VERIFIED_REAUDIT_ROOT_HEAD_WORKFLOWS_SEARCHES__SUBDIR_DRILLS_NOT_RUN",
+    "rank": 7
+  }
+]
