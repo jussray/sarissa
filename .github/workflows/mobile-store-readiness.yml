@@ -2,9 +2,7 @@ name: Sarissa Mobile Source Readiness
 on:
   push:
     branches: [main, feat/sarissa-native-review-20261203]
-    paths: ['mobile/**', '.github/workflows/mobile-store-readiness.yml']
   pull_request:
-    paths: ['mobile/**', '.github/workflows/mobile-store-readiness.yml']
 permissions:
   contents: read
 jobs:
