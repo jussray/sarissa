@@ -1,0 +1,24 @@
+body[data-route="home"] .desktop .canon-copy{left:20%;top:47.8%;width:35%!important;height:auto!important;clip-path:none!important;overflow:visible!important;white-space:normal!important;padding:.2em .4em!important;background:#21152b;color:#fff;text-shadow:none;border-radius:6px}
+.welcome-tools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 9px;margin-top:4px;pointer-events:auto}
+.canon-hero .welcome-tools{position:absolute;top:64.5%;left:20%;width:35%;margin:0}
+.welcome-tools a,.welcome-tools button,.tour-link,.tour-primary{color:#ffe0ae;text-decoration:underline;text-underline-offset:.18em}
+.canon-hero .welcome-tools button,.portrait-controls .welcome-tools button,.welcome-tools a{position:static;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:3px 10px;border:1px solid #e4be863d;border-radius:8px;background:#170f22e8;color:#ffe0ae;font:600 clamp(12px,1.4vw,16px)/1.2 system-ui,sans-serif;text-shadow:none;white-space:normal}
+.welcome-tools a:focus-visible,.welcome-tools button:focus-visible,.tour-guide a:focus-visible,.tour-guide summary:focus-visible{outline:3px solid #e8b2ff;outline-offset:3px}
+.welcome-tools a:hover,.welcome-tools button:hover{background:#382048}
+#welcome-tour audio,.tour-guide audio{width:100%;max-width:34rem;margin:.5rem 0}
+#welcome-tour details,.tour-guide details{margin:.55rem 0 1rem;padding:.7rem 1rem;border:1px solid #9f78be65;border-radius:8px}
+#welcome-tour summary,.tour-guide summary{cursor:pointer;color:#ffe0ae}
+#welcome-tour .tour-primary,.tour-guide .tour-primary{display:inline-block;border:1px solid #f1cb93;color:#fff;background:#39224c;padding:.6rem .9rem;border-radius:8px;font-weight:650}
+.tour-guide{margin:0;background:radial-gradient(ellipse at top,#362048,#100b1a 65%);color:#f2eafa;font:16px/1.65 system-ui,sans-serif}
+.tour-content{width:min(100% - 32px,720px);margin:auto;padding:38px 0 64px}
+.tour-guide h1,.tour-guide h2,.tour-guide h3{color:#ffe0ae;line-height:1.17}
+.tour-guide h1{font:500 clamp(2.3rem,7vw,4rem)/1.06 Georgia,serif;margin:.3em 0}
+.tour-guide .eyebrow{color:#ffe0ae;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;margin-top:2rem}
+.tour-guide section{border-top:1px solid #d8b4f050;padding:1rem 0}
+.tour-lede{font-size:1.12rem}
+.tour-steps{padding-left:1.5rem}.tour-steps li{padding:.4rem 0}
+@media(prefers-reduced-motion:no-preference){
+ .welcome-tools a,.welcome-tools button{animation:welcome-arrive .65s ease-out both}
+ .welcome-tools a{animation-delay:.09s}
+ @keyframes welcome-arrive{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+}

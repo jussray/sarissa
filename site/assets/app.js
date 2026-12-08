@@ -48,8 +48,12 @@ if(kind==='water'){
  q.globalAlpha=1;q.globalCompositeOperation='destination-in';q.drawImage(mask,0,0);q.globalCompositeOperation='source-over';ctx.globalAlpha=kind==='cloud'?.46:kind==='foliage'?.74:kind==='serpent'?.64:kind==='energy'?.75:.79;ctx.drawImage(tile,dx,dy);ctx.globalAlpha=1;
 } ctx.save();for(let k=0;k<11;k++){const phase=(t*(.055+k*.002)+k*.091)%1;const x=w*(.025+.17*((k*.618)%1)+.023*Math.sin(phase*6.283+k));const y=h*(.09+.32*phase);const fade=Math.sin(phase*Math.PI);ctx.globalAlpha=.37*fade;ctx.fillStyle=k%2?'#f6a5e9':'#ffdbeb';ctx.beginPath();ctx.ellipse(x,y,Math.max(.7,w*.0018),Math.max(.45,w*.0009),t*.55+k,0,Math.PI*2);ctx.fill();}ctx.restore(); s.root.querySelector('canvas').dataset.frames=String((Number(s.root.querySelector('canvas').dataset.frames)||0)+1);
 }
-function frame(ms){if(!motion.matches&&!document.hidden&&ms-last>32){last=ms;for(const s of scenes)draw(s,ms/1000)}requestAnimationFrame(frame)}requestAnimationFrame(frame);
-motion.addEventListener('change',()=>{if(motion.matches)for(const s of scenes){const c=s.root.querySelector('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height);c.dataset.frames='0'}});
+let frameId=null;
+function syncMotion(){if(motion.matches||document.hidden){if(frameId!==null)cancelAnimationFrame(frameId);frameId=null;return;}if(frameId===null)frameId=requestAnimationFrame(frame);}
+function frame(ms){frameId=null;if(motion.matches||document.hidden)return;if(ms-last>32){last=ms;for(const s of scenes)draw(s,ms/1000)}syncMotion();}
+motion.addEventListener('change',()=>{if(motion.matches)for(const s of scenes){const c=s.root.querySelector('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height);c.dataset.frames='0'}syncMotion();});
+document.addEventListener('visibilitychange',syncMotion);
+syncMotion();
 
 const button=document.querySelector('.sound'),label=button.querySelector('.sound-label');let audio,master,enabled=false;function start(){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('Audio unavailable');audio=new C();master=audio.createGain();master.gain.value=0;master.connect(audio.destination);const n=audio.createBuffer(1,audio.sampleRate*5,audio.sampleRate),samples=n.getChannelData(0);let previous=0;for(let i=0;i<samples.length;i++){previous=.83*previous+.17*(Math.random()*2-1);samples[i]=previous}const source=audio.createBufferSource();source.buffer=n;source.loop=true;const filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=1300;const wash=audio.createGain();wash.gain.value=.34;source.connect(filter).connect(wash).connect(master);source.start();for(const hz of [55,82.41,110]){const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=hz;g.gain.value=.016;o.connect(g).connect(master);o.start()}}function display(){button.setAttribute('aria-pressed',String(enabled));button.setAttribute('aria-label',enabled?'Mute ambience':'Enable ambience');label.textContent=enabled?'Mute ambience':'Enable ambience'}button.addEventListener('click',async()=>{button.disabled=true;try{if(!audio)start();if(!enabled){await audio.resume();enabled=true;master.gain.setTargetAtTime(.24,audio.currentTime,.18)}else{enabled=false;master.gain.setTargetAtTime(0,audio.currentTime,.12)}display()}catch{enabled=false;display();label.textContent='Ambience unavailable'}finally{button.disabled=false}});document.addEventListener('visibilitychange',()=>{if(audio&&enabled){if(document.hidden)audio.suspend();else audio.resume().catch(()=>{})}});
 })();
@@ -61,7 +65,44 @@ const nav=document.getElementById('glass-nav'), front=document.getElementById('h
 const canonical=document.querySelectorAll('#world .canon-nav,#world .canon-hero,#world .canon-waterline');
 function route(){let key=location.hash.slice(1);if(workspaceKeys.includes(key)&&!demo){target=key;key='access'}if(key==='orientation'&&!entryRole)key='access';if(key==='request-review'&&!requestDraft)key='request';return pages.has(key)?key:'home'}
 function pageFor(key){return document.getElementById(workspaceKeys.includes(key)?'workspace-page':key)}
-function show(){const key=route(), home=key==='home';document.body.dataset.route=key;document.body.classList.toggle('scrolled',!home);front.hidden=!home;flow.hidden=home;foot.hidden=home;nav.inert=home;canonical.forEach(el=>el.inert=!home);document.querySelectorAll('.glass-page').forEach(el=>el.hidden=el!==pageFor(key));if(workspaceKeys.includes(key))render(key);nav.querySelectorAll('[data-open]').forEach(el=>{if(el.dataset.open===key)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:'instant'});document.title=home?'Sarissa | Precision · Strategy · Controlled Response':pageFor(key).querySelector('h2').textContent+' | Sarissa';}
+function show(){const key=route(), home=key==='home';document.body.dataset.route=key;document.body.classList.toggle('scrolled',!home);front.hidden=!home;flow.hidden=home;foot.hidden=home;nav.inert=home;canonical.forEach(el=>el.inert=!home);document.querySelectorAll('.glass-page').forEach(el=>el.hidden=el!==pageFor(key));if(workspaceKeys.includes(key))render(key);nav.querySelectorAll('[data-open]').forEach(el=>{if(el.dataset.open===key)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:'instant'});document.title=home?'Sarissa | Cybersecurity Assessment & Defense Validation':pageFor(key).querySelector('h2').textContent+' | Sarissa';document.dispatchEvent(new Event('sarissa:routechange'));}
 window.sarissaNavigate=function(key){if(!pages.has(key))return;const next=key==='home'?'#home':'#'+key;if(location.hash!==next)history.pushState(null,'',next);show();if(key!=='home'){const heading=pageFor(route()).querySelector('h2');heading.tabIndex=-1;heading.focus({preventScroll:true});}};
 addEventListener('popstate',show);addEventListener('hashchange',show);show();
+})();
+
+(()=>{
+ const welcome=document.querySelector('#welcome-tour');
+ const voice=welcome.querySelector('audio');
+ const controls=[...document.querySelectorAll('[data-welcome-play]')];
+ const home=()=>document.body.dataset.route==='home';
+ let opener=null, pendingOpening=home();
+ function syncLabels(){
+  const label=!voice.paused&&!voice.ended?'Pause intro':voice.ended?'Replay intro':voice.currentTime>0?'Resume intro':'Play intro';
+  for(const button of controls)button.textContent=label;
+ }
+ function playIntro(){
+  if(!home())return;
+  if(voice.ended)voice.currentTime=0;
+  voice.play().catch(syncLabels);
+  syncLabels();
+ }
+ function openOnArrival(){
+  if(!pendingOpening||!home()||document.hidden)return;
+  pendingOpening=false;
+  playIntro();
+ }
+ for(const event of ['play','playing','pause','ended','error'])voice.addEventListener(event,syncLabels);
+ for(const button of controls)button.addEventListener('click',()=>{
+  pendingOpening=false;
+  if(voice.paused||voice.ended)playIntro();else voice.pause();
+ });
+ document.querySelectorAll('[data-welcome]').forEach(button=>button.addEventListener('click',()=>{opener=button;welcome.showModal();}));
+ welcome.querySelector('form').addEventListener('submit',()=>voice.pause());
+ welcome.addEventListener('cancel',()=>voice.pause());
+ welcome.addEventListener('close',()=>{voice.pause();if(home()&&location.hash!=='#cases'&&opener&&!opener.closest('[hidden]'))opener.focus();});
+ welcome.querySelector('a[href="/#cases"]').addEventListener('click',()=>{voice.pause();welcome.close();});
+ document.addEventListener('sarissa:routechange',()=>{if(!home()){pendingOpening=false;voice.pause();if(welcome.open)welcome.close();}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)voice.pause();else openOnArrival();});
+ window.addEventListener('pagehide',()=>voice.pause());
+ openOnArrival();
 })();
