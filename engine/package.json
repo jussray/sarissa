@@ -1,0 +1,1 @@
+{"name":"sarissa-assessment-engine","version":"0.1.0","private":true,"type":"module","description":"Sarissa lifecycle stage 3: structured scorer over audit matrix rows + fresh spot-checks, emitting non-authorizing EvidenceReceipts.","scripts":{"test":"node --test test/*.test.mjs","assess":"node src/assess.mjs"},"engines":{"node":">=20"}}
