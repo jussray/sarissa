@@ -8,22 +8,7 @@ This registry is documentation only. It grants no authority to access systems, r
 
 Repository storage does not prove installation, test results or security outcomes.
 
-## Install
+## Customer installation
 
-The assessment engine under `engine/` is installable as a Node CLI for
-local, offline use — the governance above applies unchanged: installing
-or running it grants no authority over any target, and its receipts are
-evidence, never approval. Requires Node.js >= 20. Zero runtime
-dependencies.
+Customer installation materials and software distribution are intended for authenticated accounts with a verified product entitlement. JussPay is the designated billing authority. Customer download availability has not yet been verified. This public overview is not an installation or access grant. Existing security policies and evidence requirements remain in force.
 
-```sh
-git clone https://github.com/jussray/sarissa.git
-cd sarissa
-npm install
-npm link            # puts the `sarissa` CLI on your PATH
-sarissa --help
-sarissa --matrix <matrix.json> --spotchecks <spotchecks.json> --out-dir <dir>
-npm run install:smoke    # clean-room proof: pack, install into a
-                         # scratch consumer dir, run the installed CLI
-npm test                 # scorer tests
-```
