@@ -1,4 +1,19 @@
-# Sarissa
+# Sarissa | Defensive Security Assessment & Risk Prioritization
+
+**Evidence-driven cybersecurity assessment for authorized security reviews.**
+
+Sarissa is the assessment layer of the Juss & Co. security portfolio. Its local scoring engine evaluates structured audit-matrix rows and fresh spot-check evidence, then emits non-authorizing evidence receipts. It is intended to help application security teams distinguish substantiated findings from unsupported claims and prioritize defensive remediation.
+
+| Security function | Current scope |
+|---|---|
+| Control assessment | Structured audit matrix and supplied spot-check inputs |
+| Evidence scoring | Offline Node CLI and scorer tests |
+| Finding handoff | Human-reviewed findings for defensive remediation with Aegis |
+| Operational boundary | Offline assessment; no automated target testing or handoff established |
+
+**Who it serves:** security reviewers, control owners and engineering teams validating their own security posture. It is not an active scanning platform, automated exploitation toolkit or certification service.
+
+---
 
 The existing [version 1.0 definition](skill%20v1) is preserved unchanged. See the [version registry](registry/sarissa.json) for the JSC-023 source reference and immutable repository provenance.
 
