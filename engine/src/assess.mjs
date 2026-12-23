@@ -16,6 +16,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { scoreRow, rankAssessments, DIMENSIONS } from "./scorer.mjs";
 import { createReceipt, validateReceipt } from "./receipt.mjs";
+import { containsSecret } from "./security/future-you-me.mjs";
 
 function arg(name, fallback) {
   const i = process.argv.indexOf("--" + name);
@@ -35,6 +36,7 @@ const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const matrix = readJson(matrixPath);
 const reaudit = readJson(reauditPath);
 const spot = readJson(spotPath);
+if (containsSecret([matrix, reaudit, spot])) { console.error("blocked: secret material in assessment inputs"); process.exit(2); }
 const assessedAt = spot.observedAt ?? new Date().toISOString();
 
 // Merge: re-audit rows supersede matrix rows for the same repo key.
