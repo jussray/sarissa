@@ -38,6 +38,13 @@ const reaudit = readJson(reauditPath);
 const spot = readJson(spotPath);
 if (containsSecret([matrix, reaudit, spot])) { console.error("blocked: secret material in assessment inputs"); process.exit(2); }
 const assessedAt = spot.observedAt ?? new Date().toISOString();
+// Supplied inventory observations are point-in-time evidence with a bounded
+// lease. Preserve the original timestamp in receipts; a stale snapshot may
+// still inform risk scoring but cannot be presented as a fresh verified head.
+const observedMs = Date.parse(spot.observedAt ?? "");
+const nowMs = Date.now();
+const freshSpot = Number.isFinite(observedMs) && observedMs <= nowMs &&
+  nowMs - observedMs <= 24 * 60 * 60 * 1000;
 
 // Merge: re-audit rows supersede matrix rows for the same repo key.
 const byRepo = new Map();
@@ -57,17 +64,23 @@ for (const key of wanted) {
   const row = byRepo.get(key);
   if (!row) { console.error("row not found: " + key); process.exit(2); }
   const sc = spotFor(row);
-  const a = scoreRow(row, sc, assessedAt);
-  a.spotCheck = sc ? { status: sc.status, headMatch: sc.headMatch, method: spot.method, notes: sc.notes } : null;
+  const exactHead = sc?.headMatch === true && typeof sc.liveHead === "string" && sc.liveHead === row.head_sha;
+  const verifiedSpot = sc?.status === "VERIFIED" && exactHead && freshSpot;
+  // A contradictory claimed match must not suppress the scorer's drift signal.
+  const drift = sc && (sc.headMatch === false ||
+    (typeof sc.liveHead === "string" && sc.liveHead !== row.head_sha));
+  const effectiveSpot = sc ? { ...sc, headMatch: drift ? false : exactHead ? true : null } : null;
+  const a = scoreRow(row, effectiveSpot, assessedAt);
+  a.spotCheck = sc ? { status: verifiedSpot ? "VERIFIED" : sc.status === "BLOCKED" ? "BLOCKED" : "INFERRED", headMatch: effectiveSpot.headMatch, method: spot.method, notes: sc.notes } : null;
   a.auditStatus = row.audit_status;
   assessments.push(a);
 
   // Finding status discipline: a finding is VERIFIED only when the audit row
   // is a verified read AND a fresh spot-check agrees; audit-only findings are
   // INFERRED; not-applicable / unobservable criteria are UNKNOWN.
-  const findingStatus = sc?.status === "VERIFIED" && sc.headMatch === true ? "VERIFIED" : "INFERRED";
+  const findingStatus = verifiedSpot && row.audit_status === "VERIFIED" ? "VERIFIED" : "INFERRED";
   const baseSource = `audit matrix row (${row.audit_status}); sarissa scorer v1 rules in engine/src/scorer.mjs`;
-  const spotSource = sc ? `; spot-check 2026-12-02: ${sc.notes}` : "; no spot-check";
+  const spotSource = sc ? `; supplied spot-check ${spot.observedAt ?? "time unavailable"}: ${sc.notes}` : "; no spot-check";
 
   receipts.push(createReceipt({
     application: "sarissa",
@@ -75,12 +88,12 @@ for (const key of wanted) {
     commitSHA: a.headSHA,
     criterion: "sarissa/inventory-head",
     observedAt: assessedAt,
-    evidenceSource: (sc?.status === "VERIFIED"
-      ? `fresh git ls-remote + shallow clone: live HEAD ${sc.liveHead} matches audit row; workflows=${sc.workflowsCount}`
+    evidenceSource: (verifiedSpot
+      ? `supplied fresh spot-check: observed HEAD ${sc.liveHead} matches audit row; workflows=${sc.workflowsCount}`
       : sc?.status === "BLOCKED"
         ? `spot-check BLOCKED: ${sc.notes}`
-        : `audit row only: head ${a.headSHA}`) + spotSource,
-    status: sc?.status === "VERIFIED" ? "VERIFIED" : sc?.status === "BLOCKED" ? "BLOCKED" : "INFERRED",
+        : `audit row only: head ${a.headSHA}; matching fresh spot-check not established`) + spotSource,
+    status: verifiedSpot ? "VERIFIED" : sc?.status === "BLOCKED" ? "BLOCKED" : "INFERRED",
   }));
 
   for (const d of DIMENSIONS) {
