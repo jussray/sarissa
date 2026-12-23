@@ -44,11 +44,13 @@ node src/assess.mjs \
   (70.3, CRITICAL) and a SHA-256 fingerprint of its scored dimensions: if
   the scoring rules or the row interpretation drift, the test fails and
   names it.
-- Re-running `assess.mjs` on unchanged inputs must produce byte-identical
-  assessment output (verified for the 2026-12-02 run); any diff on re-run
-  is drift to explain, not noise.
+- Re-running `assess.mjs` on unchanged inputs within the same evidence
+  freshness window must produce byte-identical output. Once the supplied
+  spot-check is older than 24 hours, future-dated, missing a matching HEAD,
+  or contradictory, its historical observations remain available but current
+  inventory and criterion receipts cannot be elevated to VERIFIED.
 - Spot-checks are data (`spotchecks.json`), re-gathered fresh each run —
-  a stale spot-check shows up as a head-match failure, not a silent pass.
+  a stale or contradictory spot-check cannot silently pass the current inventory gate.
 
 ## First assessed set (2026-12-02)
 
