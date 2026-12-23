@@ -1,0 +1,5 @@
+# Sarissa
+> Sarissa is built for authorized cybersecurity assessment: define scope, evaluate defensive evidence, document findings, and hand them off for human-approved remediation. Its public website is a fictional local walkthrough; it does not connect to live systems, initiate security tests, transmit access requests, or execute changes.
+
+- [Public introduction](https://sarissa.jussco.company/): project purpose and narrated welcome.
+- [Explore authorized cybersecurity assessment](https://sarissa.jussco.company/explore/): scope, evidence, findings and remediation handoff.

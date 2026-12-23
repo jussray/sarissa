@@ -58,5 +58,9 @@ jobs:
           assert [x.text for x in ET.parse(p/'sitemap.xml').findall('.//s:loc', ns)] == [
               'https://sarissa.jussco.company/', 'https://sarissa.jussco.company/explore/']
           assert 'Sitemap: https://sarissa.jussco.company/sitemap.xml' in (p/'robots.txt').read_text()
+          llms = (p/'llms.txt').read_text()
+          assert re.findall(r'\]\((https://[^)]+)\)', llms) == [
+              'https://sarissa.jussco.company/', 'https://sarissa.jussco.company/explore/']
+          assert 'fictional local walkthrough' in llms and 'does not connect to live systems' in llms
           print('Static site package, audio, search metadata and local-only boundaries verified.')
           PY
