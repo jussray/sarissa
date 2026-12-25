@@ -50,7 +50,7 @@ if(kind==='water'){
 }
 let frameId=null;
 function syncMotion(){if(motion.matches||document.hidden){if(frameId!==null)cancelAnimationFrame(frameId);frameId=null;return;}if(frameId===null)frameId=requestAnimationFrame(frame);}
-function frame(ms){frameId=null;if(motion.matches||document.hidden)return;if(ms-last>32){last=ms;for(const s of scenes)draw(s,ms/1000)}syncMotion();}
+function frame(ms){frameId=null;if(motion.matches||document.hidden)return;if(ms-last>32){last=ms;for(const s of scenes)draw(s,ms/1250)}syncMotion();}
 motion.addEventListener('change',()=>{if(motion.matches)for(const s of scenes){const c=s.root.querySelector('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height);c.dataset.frames='0'}syncMotion();});
 document.addEventListener('visibilitychange',syncMotion);
 syncMotion();
