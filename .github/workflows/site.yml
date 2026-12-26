@@ -12,6 +12,7 @@ jobs:
       - name: Check local-only site package
         run: |
           node --check site/assets/app.js
+          node --test scripts/site-welcome-audio.test.mjs
           python3 - <<'PY'
           from pathlib import Path
           import html as html_parser, json, re, xml.etree.ElementTree as ET
