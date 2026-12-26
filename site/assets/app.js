@@ -75,7 +75,7 @@ addEventListener('popstate',show);addEventListener('hashchange',show);show();
  const voice=welcome.querySelector('audio');
  const controls=[...document.querySelectorAll('[data-welcome-play]')];
  const home=()=>document.body.dataset.route==='home';
- let opener=null, pendingOpening=home();
+ let opener=null;
  function syncLabels(){
   const label=!voice.paused&&!voice.ended?'Pause intro':voice.ended?'Replay intro':voice.currentTime>0?'Resume intro':'Play intro';
   for(const button of controls)button.textContent=label;
@@ -86,14 +86,11 @@ addEventListener('popstate',show);addEventListener('hashchange',show);show();
   voice.play().catch(syncLabels);
   syncLabels();
  }
- function openOnArrival(){
-  if(!pendingOpening||!home()||document.hidden)return;
-  pendingOpening=false;
-  playIntro();
- }
  for(const event of ['play','playing','pause','ended','error'])voice.addEventListener(event,syncLabels);
- for(const button of controls)button.addEventListener('click',()=>{
-  pendingOpening=false;
+ // Narrated welcome is opt-in. Never play or resume on page arrival,
+ // restored visibility, route navigation, or programmatic click.
+ for(const button of controls)button.addEventListener('click',event=>{
+  if(!event.isTrusted||document.hidden)return;
   if(voice.paused||voice.ended)playIntro();else voice.pause();
  });
  document.querySelectorAll('[data-welcome]').forEach(button=>button.addEventListener('click',()=>{opener=button;welcome.showModal();}));
@@ -101,8 +98,8 @@ addEventListener('popstate',show);addEventListener('hashchange',show);show();
  welcome.addEventListener('cancel',()=>voice.pause());
  welcome.addEventListener('close',()=>{voice.pause();if(home()&&location.hash!=='#cases'&&opener&&!opener.closest('[hidden]'))opener.focus();});
  welcome.querySelector('a[href="/#cases"]').addEventListener('click',()=>{voice.pause();welcome.close();});
- document.addEventListener('sarissa:routechange',()=>{if(!home()){pendingOpening=false;voice.pause();if(welcome.open)welcome.close();}});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)voice.pause();else openOnArrival();});
+ document.addEventListener('sarissa:routechange',()=>{if(!home()){voice.pause();if(welcome.open)welcome.close();}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)voice.pause();});
  window.addEventListener('pagehide',()=>voice.pause());
- openOnArrival();
+ syncLabels();
 })();
