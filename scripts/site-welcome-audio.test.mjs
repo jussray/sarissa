@@ -53,3 +53,61 @@ test('ended audio replays only on explicit click, transcript does not autoplay',
  f.transcript.emit('click');assert.equal(f.welcome.open,true);assert.equal(f.voice.plays,0);
  f.play[0].emit('click',{isTrusted:true});assert.equal(f.voice.currentTime,0);assert.equal(f.voice.plays,1);
 });
+
+const routerStart=source.indexOf("const pages=new Set(");
+const routerEnd=source.indexOf("\n})();",routerStart);
+assert.ok(routerStart>=0&&routerEnd>routerStart);
+const routerSource=source.slice(routerStart,routerEnd);
+function routeFixture(){
+ let active=null, hash='#home',focusCount=0;
+ const listeners=new Map(),frames=[], workspaceKeys=['detect','strategize','respond','report'];
+ const node=(id)=>({id,hidden:false,inert:false,tabIndex:0,textContent:id,
+   focus(){active=this;focusCount++;},setAttribute(){},removeAttribute(){},querySelectorAll(){return [];},
+   closest(){return this.hidden||this.inert?this:null;},getClientRects(){return this.hidden||this.inert?[]:[{}]}});
+ const front=node('home'),nav=node('glass-nav'),flow=node('flow'),foot=node('foot'),homeBrand=node('canonical-home');
+ const pages=new Map(['overview','capabilities','cases','resources','access','orientation','request','request-review','workspace-page'].map(id=>{
+   const p=node(id),heading=node(id+'-heading');p.querySelector=()=>heading;return [id,p];
+ }));
+ const location={get hash(){return hash;}};
+ const document={body:{dataset:{},classList:{toggle(){}}},title:'',
+   getElementById(id){return id==='home'?front:id==='glass-nav'?nav:pages.get(id);},
+   querySelector(s){return s==='.glass-flow'?flow:foot;},
+   querySelectorAll(s){return s==='.glass-page'?[...pages.values()]:s==='[data-open="home"]'?[nav,homeBrand]:[];},
+   dispatchEvent(){}};
+ const window={scrollTo(){}};
+ vm.runInNewContext(routerSource,{document,window,location,history:{pushState(_,__,next){hash=next;}},
+   getComputedStyle:()=>({visibility:'visible'}),
+   requestAnimationFrame(fn){frames.push(fn);},
+   addEventListener(name,fn){listeners.set(name,fn);},Event:class{},workspaceKeys,demo:false,target:'detect',entryRole:'',requestDraft:null,render(){}});
+ const flush=()=>{while(frames.length)frames.shift()();};
+ return {window,front,nav,homeBrand,pages,document,focus:()=>active,count:()=>focusCount,flush,
+   history(next,flushNow=true){hash=next;listeners.get('popstate')();listeners.get('hashchange')();if(flushNow)flush();}};
+}
+test('route focus follows actual visible route on home, browser history, and locked workspace',()=>{
+ const f=routeFixture();
+ assert.equal(f.focus(),null,'initial page must not steal focus');
+ f.window.sarissaNavigate('overview');assert.equal(f.focus().id,'overview-heading');
+ f.window.sarissaNavigate('home');assert.equal(f.focus().id,'canonical-home');
+ const before=f.count();f.history('#overview');assert.equal(f.focus().id,'overview-heading');assert.equal(f.count(),before+1,'popstate/hashchange must not steal focus twice');
+ f.history('#home');assert.equal(f.focus().id,'canonical-home');
+ f.window.sarissaNavigate('detect');assert.equal(f.document.body.dataset.route,'access');assert.equal(f.focus().id,'access-heading');
+ f.homeBrand.hidden=true;f.window.sarissaNavigate('home');assert.equal(f.focus().id,'home','fallback is named home section, not inert nav');
+});
+
+test('deferred browser-history focus cannot overtake newer direct navigation',()=>{
+ const f=routeFixture();f.window.sarissaNavigate('overview');
+ f.history('#home',false);f.window.sarissaNavigate('resources');
+ const before=f.count();f.flush();
+ assert.equal(f.focus().id,'resources-heading');assert.equal(f.count(),before);
+});
+
+test('older history focus cannot re-focus same route after newer direct revisit',()=>{
+ const f=routeFixture();
+ f.window.sarissaNavigate('overview');
+ f.history('#home',false);
+ f.window.sarissaNavigate('resources');
+ f.window.sarissaNavigate('home');
+ const before=f.count();f.flush();
+ assert.equal(f.focus().id,'canonical-home');
+ assert.equal(f.count(),before,'stale deferred callback must not re-focus current route after newer direct revisit');
+});

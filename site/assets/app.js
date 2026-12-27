@@ -65,9 +65,18 @@ const nav=document.getElementById('glass-nav'), front=document.getElementById('h
 const canonical=document.querySelectorAll('#world .canon-nav,#world .canon-hero,#world .canon-waterline');
 function route(){let key=location.hash.slice(1);if(workspaceKeys.includes(key)&&!demo){target=key;key='access'}if(key==='orientation'&&!entryRole)key='access';if(key==='request-review'&&!requestDraft)key='request';return pages.has(key)?key:'home'}
 function pageFor(key){return document.getElementById(workspaceKeys.includes(key)?'workspace-page':key)}
-function show(){const key=route(), home=key==='home';document.body.dataset.route=key;document.body.classList.toggle('scrolled',!home);front.hidden=!home;flow.hidden=home;foot.hidden=home;nav.inert=home;canonical.forEach(el=>el.inert=!home);document.querySelectorAll('.glass-page').forEach(el=>el.hidden=el!==pageFor(key));if(workspaceKeys.includes(key))render(key);nav.querySelectorAll('[data-open]').forEach(el=>{if(el.dataset.open===key)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:'instant'});document.title=home?'Sarissa | Cybersecurity Assessment & Defense Validation':pageFor(key).querySelector('h2').textContent+' | Sarissa';document.dispatchEvent(new Event('sarissa:routechange'));}
-window.sarissaNavigate=function(key){if(!pages.has(key))return;const next=key==='home'?'#home':'#'+key;if(location.hash!==next)history.pushState(null,'',next);show();if(key!=='home'){const heading=pageFor(route()).querySelector('h2');heading.tabIndex=-1;heading.focus({preventScroll:true});}};
-addEventListener('popstate',show);addEventListener('hashchange',show);show();
+let shownRoute=null, routeFocusGeneration=0;
+function routeFocus(key){
+ if(key==='home'){
+  const homeControl=[...document.querySelectorAll('[data-open="home"]')].find(el=>!el.closest('[hidden],[inert]')&&el.getClientRects().length&&getComputedStyle(el).visibility==='visible');
+  if(homeControl){homeControl.focus({preventScroll:true});return}
+  front.tabIndex=-1;front.focus({preventScroll:true});return;
+ }
+ const heading=pageFor(key).querySelector('h2');heading.tabIndex=-1;heading.focus({preventScroll:true});
+}
+function show(deferFocus=false){const key=route(), home=key==='home',previous=shownRoute;shownRoute=key;document.body.dataset.route=key;document.body.classList.toggle('scrolled',!home);front.hidden=!home;flow.hidden=home;foot.hidden=home;nav.inert=home;canonical.forEach(el=>el.inert=!home);document.querySelectorAll('.glass-page').forEach(el=>el.hidden=el!==pageFor(key));if(workspaceKeys.includes(key))render(key);nav.querySelectorAll('[data-open]').forEach(el=>{if(el.dataset.open===key)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:'instant'});document.title=home?'Sarissa | Cybersecurity Assessment & Defense Validation':pageFor(key).querySelector('h2').textContent+' | Sarissa';document.dispatchEvent(new Event('sarissa:routechange'));if(previous!==null&&previous!==key){const generation=++routeFocusGeneration;if(deferFocus)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(routeFocusGeneration===generation&&shownRoute===key)routeFocus(key)}));else routeFocus(key);}}
+window.sarissaNavigate=function(key){if(!pages.has(key))return;const next=key==='home'?'#home':'#'+key;if(location.hash!==next)history.pushState(null,'',next);show();};
+addEventListener('popstate',()=>show(true));addEventListener('hashchange',()=>show(true));show();
 })();
 
 (()=>{
