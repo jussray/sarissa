@@ -26,7 +26,7 @@ const areas=[[.08,.858,.84,.137,'water'],[.08,.664,.40,.053,'water'],[.57,.686,.
 const scenes=[{root:document.querySelector('.desktop'),img:document.querySelector('.desktop .art'),areas},{root:document.querySelector('.portrait-world'),img:document.querySelector('.portrait-art'),areas:[[.03,.61,.94,.38,'water'],[.57,.31,.09,.21,'fall'],[.79,.45,.18,.10,'fall'],[.0,.49,.62,.065,'fall'],[.34,.09,.13,.39,'energy'],[.02,.14,.11,.29,'serpent'],[.43,.14,.10,.29,'serpent'],[.85,.30,.14,.16,'foliage']]}];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-const cache=new Map();let last=0;const visible=new Map(scenes.map(s=>[s.root,true]));
+const cache=new Map();const visible=new Map(scenes.map(s=>[s.root,true]));
 if('IntersectionObserver'in window){const ob=new IntersectionObserver(entries=>entries.forEach(e=>visible.set(e.target,e.isIntersecting)));scenes.forEach(s=>ob.observe(s.root))}
 function setup(s,w,h){const {root,img}=s,c=root.querySelector('canvas');let state=cache.get(root);if(state&&state.w===w&&state.h===h)return state;c.width=w;c.height=h;const ctx=c.getContext('2d');const iw=img.naturalWidth,ih=img.naturalHeight;const source=document.createElement('canvas');source.width=w;source.height=h;source.getContext('2d').drawImage(img,0,0,w,h);const layers=s.areas.map(([x,y,rw,rh,kind],i)=>{const dx=Math.round(x*w),dy=Math.round(y*h),aw=Math.max(1,Math.round(rw*w)),ah=Math.max(1,Math.round(rh*h));const tile=document.createElement('canvas');tile.width=aw;tile.height=ah;const mask=document.createElement('canvas');mask.width=aw;mask.height=ah;const m=mask.getContext('2d');let g=m.createLinearGradient(0,0,aw,0);g.addColorStop(0,'transparent');g.addColorStop(.12,'#fff');g.addColorStop(.88,'#fff');g.addColorStop(1,'transparent');m.fillStyle=g;m.fillRect(0,0,aw,ah);m.globalCompositeOperation='destination-in';g=m.createLinearGradient(0,0,0,ah);g.addColorStop(0,'transparent');g.addColorStop(.13,'#fff');g.addColorStop(.86,'#fff');g.addColorStop(1,'transparent');m.fillStyle=g;m.fillRect(0,0,aw,ah);return {kind,i,dx,dy,aw,ah,tile,q:tile.getContext('2d'),mask};});state={w,h,ctx,source,layers};cache.set(root,state);return state;}
 function draw(s,t){if(!visible.get(s.root)||!s.img.complete||!s.img.naturalWidth)return;const rect=s.root.getBoundingClientRect();if(!rect.width||!rect.height)return;const w=Math.round(rect.width),h=Math.round(rect.height),{ctx,source,layers}=setup(s,w,h),scale=w/1536,mobile=s.root.classList.contains('mobile-scene'),mag=mobile?Math.max(.53,scale):Math.max(.55,scale);ctx.clearRect(0,0,w,h);
@@ -48,9 +48,17 @@ if(kind==='water'){
  q.globalAlpha=1;q.globalCompositeOperation='destination-in';q.drawImage(mask,0,0);q.globalCompositeOperation='source-over';ctx.globalAlpha=kind==='cloud'?.46:kind==='foliage'?.74:kind==='serpent'?.64:kind==='energy'?.75:.79;ctx.drawImage(tile,dx,dy);ctx.globalAlpha=1;
 } ctx.save();for(let k=0;k<11;k++){const phase=(t*(.055+k*.002)+k*.091)%1;const x=w*(.025+.17*((k*.618)%1)+.023*Math.sin(phase*6.283+k));const y=h*(.09+.32*phase);const fade=Math.sin(phase*Math.PI);ctx.globalAlpha=.37*fade;ctx.fillStyle=k%2?'#f6a5e9':'#ffdbeb';ctx.beginPath();ctx.ellipse(x,y,Math.max(.7,w*.0018),Math.max(.45,w*.0009),t*.55+k,0,Math.PI*2);ctx.fill();}ctx.restore(); s.root.querySelector('canvas').dataset.frames=String((Number(s.root.querySelector('canvas').dataset.frames)||0)+1);
 }
-let frameId=null;
-function syncMotion(){if(motion.matches||document.hidden){if(frameId!==null)cancelAnimationFrame(frameId);frameId=null;return;}if(frameId===null)frameId=requestAnimationFrame(frame);}
-function frame(ms){frameId=null;if(motion.matches||document.hidden)return;if(ms-last>32){last=ms;for(const s of scenes)draw(s,ms/1250)}syncMotion();}
+let frameId=null,previousFrame=null,lastDraw=null,elapsed=0;
+function syncMotion(){if(motion.matches||document.hidden){if(frameId!==null)cancelAnimationFrame(frameId);frameId=null;previousFrame=null;lastDraw=null;return;}if(frameId===null)frameId=requestAnimationFrame(frame);}
+function frame(ms){
+ frameId=null;
+ if(motion.matches||document.hidden){syncMotion();return;}
+ // Advance only visible animation time, with no jump after a hidden tab or long frame stall.
+ if(previousFrame!==null)elapsed+=Math.min(50,Math.max(0,ms-previousFrame));
+ previousFrame=ms;
+ if(lastDraw===null||ms-lastDraw>=32){lastDraw=ms;for(const s of scenes)draw(s,elapsed/1250)}
+ syncMotion();
+}
 motion.addEventListener('change',()=>{if(motion.matches)for(const s of scenes){const c=s.root.querySelector('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height);c.dataset.frames='0'}syncMotion();});
 document.addEventListener('visibilitychange',syncMotion);
 syncMotion();
